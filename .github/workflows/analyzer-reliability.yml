@@ -6,8 +6,25 @@ on:
   pull_request:
 
 jobs:
-  analyzer-hermetic:
+  backend-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: eims_registry
+          POSTGRES_USER: eims_user
+          POSTGRES_PASSWORD: eims_secret_password  # throwaway, same as docker-compose.yml
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eims_user -d eims_registry"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -21,8 +38,11 @@ jobs:
           pip install -r requirements.txt
           pip install pytest
 
-      - name: Hermetic analyzer reliability tests (no DB, no network)
-        run: python -m pytest tests/test_analyzer_reliability.py -q
+      - name: Apply database migrations
+        run: alembic upgrade head
+
+      - name: Full backend test suite
+        run: python -m pytest tests
 
   dashboard-typecheck-build:
     runs-on: ubuntu-latest
