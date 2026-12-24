@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 
 @patch("backend.main.database_engine.ping", new_callable=AsyncMock, return_value=True)
 @patch("backend.main.cache_manager.ping", new_callable=AsyncMock, return_value=True)
-def test_health_check_endpoint_healthy(mock_cache_ping, mock_db_ping, client: TestClient):
+@patch("backend.infrastructure.object_store.object_storage.ping", new_callable=AsyncMock, return_value=True)
+def test_health_check_endpoint_healthy(mock_storage_ping, mock_cache_ping, mock_db_ping, client: TestClient):
     """Verifies operational observability endpoint returns HTTP 200 when storage tiers respond."""
     resp = client.get("/api/v1/health")
     assert resp.status_code == 200
