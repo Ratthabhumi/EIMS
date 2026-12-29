@@ -29,7 +29,7 @@ When a Windows machine without a monitoring agent fails, someone has to visit it
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     collector["Portable collector<br>offline Windows machine"] -->|JSON file| api["FastAPI backend"]
     agent["Agent or simulator"] -->|heartbeats and events| api
     api --> redis[("Redis<br>queue and cache")]
